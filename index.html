@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motorista PRO — MVP</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--text:#18202a;--muted:#697586;--primary:#1769ff;--green:#0b9f62;--red:#d83a3a;--border:#e3e7ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--text)}
+header{background:#101827;color:white;padding:18px 20px;position:sticky;top:0;z-index:5}
+.header{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:20px}.logo span{color:#4f8cff}
+.container{max-width:1100px;margin:22px auto;padding:0 16px}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:18px}.tab{border:0;background:#fff;padding:11px 15px;border-radius:10px;cursor:pointer;font-weight:700;color:var(--muted);white-space:nowrap}.tab.active{background:var(--primary);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:17px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.kpi small{color:var(--muted);display:block;margin-bottom:8px}.kpi strong{font-size:25px}.green{color:var(--green)}.red{color:var(--red)}
+.section{display:none}.section.active{display:block}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid #ccd3dc;border-radius:9px;font-size:15px;background:white}
+button.primary{background:var(--primary);border:0;color:#fff;padding:13px 17px;border-radius:9px;font-weight:800;cursor:pointer}
+.actions{display:flex;gap:8px;align-items:center;margin-top:15px;flex-wrap:wrap}
+.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:11px;border-bottom:1px solid var(--border);font-size:14px}.table th{color:var(--muted)}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#eef4ff;color:#1556c0;font-size:12px;font-weight:700}
+.empty{color:var(--muted);padding:25px 0;text-align:center}
+.progress{height:10px;background:#e8edf2;border-radius:10px;overflow:hidden;margin:10px 0}.progress div{height:100%;background:var(--primary)}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid,.formgrid{grid-template-columns:1fr}.container{margin-top:15px}.kpi strong{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="header"><div class="logo">Motorista <span>PRO</span></div><div class="badge">MVP de teste</div></div></header>
+
+<div class="container">
+<div class="tabs">
+<button class="tab active" data-tab="dashboard">Dashboard</button>
+<button class="tab" data-tab="registrar">Registrar dia</button>
+<button class="tab" data-tab="historico">Histórico</button>
+<button class="tab" data-tab="metas">Metas</button>
+</div>
+
+<section id="dashboard" class="section active">
+<div class="grid">
+<div class="card kpi"><small>Hoje — faturamento</small><strong id="todayGross">R$ 0,00</strong></div>
+<div class="card kpi"><small>Hoje — despesas</small><strong id="todayExpenses" class="red">R$ 0,00</strong></div>
+<div class="card kpi"><small>Hoje — lucro líquido</small><strong id="todayProfit" class="green">R$ 0,00</strong></div>
+<div class="card kpi"><small>Lucro por hora</small><strong id="todayHour">R$ 0,00</strong></div>
+</div>
+<div class="grid" style="margin-top:12px">
+<div class="card kpi"><small>Esta semana — lucro</small><strong id="weekProfit" class="green">R$ 0,00</strong></div>
+<div class="card kpi"><small>Este mês — lucro</small><strong id="monthProfit" class="green">R$ 0,00</strong></div>
+<div class="card kpi"><small>Km hoje</small><strong id="todayKm">0 km</strong></div>
+<div class="card kpi"><small>Lucro por km</small><strong id="todayKmProfit">R$ 0,00</strong></div>
+</div>
+<div class="card" style="margin-top:12px">
+<h3>Resumo</h3><p class="note">O app considera lucro líquido como faturamento menos todas as despesas registradas no dia.</p>
+<div id="dashboardMessage" class="empty">Registre seu primeiro dia para começar.</div>
+</div>
+</section>
+
+<section id="registrar" class="section">
+<div class="card">
+<h2>Registrar dia</h2>
+<p class="note">Preencha os dados do seu turno. Você pode editar o registro depois pelo histórico.</p>
+<div class="formgrid">
+<div class="field"><label>Data</label><input type="date" id="date"></div>
+<div class="field"><label>Horas trabalhadas</label><input type="number" id="hours" min="0" step="0.1" placeholder="Ex.: 8"></div>
+<div class="field"><label>Km rodados</label><input type="number" id="km" min="0" step="0.1" placeholder="Ex.: 180"></div>
+<div class="field"><label>Uber / app principal (R$)</label><input type="number" id="uber" min="0" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>99 / outros apps (R$)</label><input type="number" id="otherApps" min="0" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>Gorjetas (R$)</label><input type="number" id="tips" min="0" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>Combustível (R$)</label><input type="number" id="fuel" min="0" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>Pedágio (R$)</label><input type="number" id="toll" min="0" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>Estacionamento (R$)</label><input type="number" id="parking" min="0" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>Alimentação (R$)</label><input type="number" id="food" min="0" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>Manutenção / outros (R$)</label><input type="number" id="maintenance" min="0" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>Observação</label><input type="text" id="notes" placeholder="Ex.: dia chuvoso"></div>
+</div>
+<div class="actions"><button class="primary" onclick="saveDay()">Salvar registro</button><span id="saveMsg" class="note"></span></div>
+</div>
+</section>
+
+<section id="historico" class="section">
+<div class="card">
+<h2>Histórico</h2>
+<div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Faturamento</th><th>Despesas</th><th>Lucro</th><th>Horas</th><th>Km</th><th></th></tr></thead><tbody id="historyBody"></tbody></table></div>
+</div>
+</section>
+
+<section id="metas" class="section">
+<div class="card">
+<h2>Meta de lucro</h2>
+<p class="note">Defina quanto você quer colocar no bolso no mês e acompanhe o progresso.</p>
+<div class="formgrid">
+<div class="field"><label>Meta mensal de lucro (R$)</label><input type="number" id="goal" min="0" step="0.01" placeholder="Ex.: 5000"></div>
+<div class="field"><label>Dias de trabalho restantes no mês</label><input type="number" id="daysLeft" min="1" step="1" placeholder="Ex.: 20"></div>
+</div>
+<div class="actions"><button class="primary" onclick="saveGoal()">Salvar meta</button></div>
+<div id="goalResult" style="margin-top:18px"></div>
+</div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);
+const todayISO=()=>new Date().toISOString().slice(0,10);
+let records=JSON.parse(localStorage.getItem('motoristaProRecords')||'[]');
+let goal=JSON.parse(localStorage.getItem('motoristaProGoal')||'{}');
+
+$('date').value=todayISO();
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active'); $(b.dataset.tab).classList.add('active');
+ if(b.dataset.tab==='dashboard') renderDashboard();
+ if(b.dataset.tab==='historico') renderHistory();
+ if(b.dataset.tab==='metas') renderGoal();
+});
+
+function num(id){return Number($(id).value)||0}
+function calc(r){
+ const gross=r.uber+r.otherApps+r.tips;
+ const expenses=r.fuel+r.toll+r.parking+r.food+r.maintenance;
+ return {...r,gross,expenses,profit:gross-expenses,perHour:r.hours? (gross-expenses)/r.hours:0,perKm:r.km?(gross-expenses)/r.km:0};
+}
+function saveDay(){
+ const r={id:Date.now(),date:$('date').value||todayISO(),hours:num('hours'),km:num('km'),uber:num('uber'),otherApps:num('otherApps'),tips:num('tips'),fuel:num('fuel'),toll:num('toll'),parking:num('parking'),food:num('food'),maintenance:num('maintenance'),notes:$('notes').value.trim()};
+ records.push(calc(r)); localStorage.setItem('motoristaProRecords',JSON.stringify(records));
+ $('saveMsg').textContent='Registro salvo com sucesso.';
+ ['hours','km','uber','otherApps','tips','fuel','toll','parking','food','maintenance','notes'].forEach(id=>$(id).value='');
+ $('date').value=todayISO(); renderDashboard();
+}
+function daysAgo(n){let d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)}
+function inRange(date,start){return date>=start}
+function sum(arr,key){return arr.reduce((a,r)=>a+(Number(r[key])||0),0)}
+function renderDashboard(){
+ const t=records.filter(r=>r.date===todayISO());
+ const w=records.filter(r=>inRange(r.date,daysAgo(6)));
+ const m=records.filter(r=>r.date.slice(0,7)===todayISO().slice(0,7));
+ const tr={gross:sum(t,'gross'),expenses:sum(t,'expenses'),profit:sum(t,'profit'),hours:sum(t,'hours'),km:sum(t,'km')};
+ $('todayGross').textContent=money(tr.gross); $('todayExpenses').textContent=money(tr.expenses); $('todayProfit').textContent=money(tr.profit);
+ $('todayHour').textContent=money(tr.hours?tr.profit/tr.hours:0); $('todayKm').textContent=(tr.km||0).toFixed(1)+' km'; $('todayKmProfit').textContent=money(tr.km?tr.profit/tr.km:0);
+ $('weekProfit').textContent=money(sum(w,'profit')); $('monthProfit').textContent=money(sum(m,'profit'));
+ $('dashboardMessage').innerHTML=records.length?`Você já tem <strong>${records.length}</strong> dia(s) registrado(s). Continue registrando para enxergar sua evolução.`:'Registre seu primeiro dia para começar.';
+}
+function renderHistory(){
+ const body=$('historyBody');
+ if(!records.length){body.innerHTML='<tr><td colspan="7" class="empty">Nenhum registro ainda.</td></tr>';return}
+ body.innerHTML=[...records].sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<tr><td>${new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR')}</td><td>${money(r.gross)}</td><td class="red">${money(r.expenses)}</td><td class="green"><strong>${money(r.profit)}</strong></td><td>${r.hours}</td><td>${r.km}</td><td><button onclick="removeRecord(${r.id})">Excluir</button></td></tr>`).join('');
+}
+function removeRecord(id){if(confirm('Excluir este registro?')){records=records.filter(r=>r.id!==id);localStorage.setItem('motoristaProRecords',JSON.stringify(records));renderHistory();renderDashboard()}}
+function saveGoal(){goal={amount:num('goal'),daysLeft:Number($('daysLeft').value)||0};localStorage.setItem('motoristaProGoal',JSON.stringify(goal));renderGoal()}
+function renderGoal(){
+ $('goal').value=goal.amount||'';$('daysLeft').value=goal.daysLeft||'';
+ const monthProfit=sum(records.filter(r=>r.date.slice(0,7)===todayISO().slice(0,7)),'profit');
+ const target=Number(goal.amount)||0, remaining=Math.max(target-monthProfit,0), daily=goal.daysLeft?remaining/goal.daysLeft:0;
+ const pct=target?Math.min(monthProfit/target*100,100):0;
+ $('goalResult').innerHTML=target?`<p><strong>Lucro acumulado:</strong> ${money(monthProfit)}</p><p><strong>Falta:</strong> ${money(remaining)}</p><p><strong>Meta diária necessária:</strong> ${money(daily)}</p><div class="progress"><div style="width:${pct}%"></div></div><p class="note">${pct.toFixed(0)}% da meta atingida.</p>`:'Informe sua meta para ver o cálculo.';
+}
+renderDashboard();
+</script>
+</body>
+</html>
